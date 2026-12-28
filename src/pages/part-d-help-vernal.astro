@@ -1,7 +1,11 @@
 ---
 /* part-d-help-vernal.astro — standalone passthrough (simple-header/footer, separate GA
    property G-FTDW9B2G6Q). Preserved VERBATIM; intentionally does NOT use
-   BaseLayout so its distinct chrome and analytics are unchanged. */
+   BaseLayout so its distinct chrome and analytics are unchanged. The required CMS disclaimers are the one
+   shared piece (from business.ts). */
+import { businessDisclaimers } from '../data/business';
+
+const d = businessDisclaimers('en');
 ---
 <!doctype html>
 <html lang="en">
@@ -163,6 +167,9 @@
 
   <footer class="simple-footer">
     <p>© 2024 Vernal Medicare | Part D Prescription Drug Plan Assistance | <a href="tel:+14352195120">435-219-5120 (TTY: 711)</a></p>
+    <p>{d.disclaimer}</p>
+    <p>{d.multiPlan}</p>
+    <p>{d.representative}</p>
   </footer>
 </body>
 </html>
