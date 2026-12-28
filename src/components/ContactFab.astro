@@ -70,7 +70,24 @@ const telHref = `tel:${BUSINESS.phoneTel}`;
     color: #fff;
     text-decoration: none;
   }
-  .contact-fab__btn--call { background: #002b49; }
+  .contact-fab__btn--call { background: #002b49; position: relative; overflow: hidden; }
+  /* A soft band of light flows across the Call button, then rests. Decorative:
+     clicks pass through, and it is off for reduced-motion visitors. */
+  .contact-fab__btn--call::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 30%, rgba(140, 215, 255, 0.3) 42%, rgba(255, 255, 255, 0.6) 50%, rgba(140, 215, 255, 0.3) 58%, transparent 70%);
+    transform: translateX(-100%);
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .contact-fab__btn--call::after { animation: contact-fab-light 4s ease-in-out 1s infinite; }
+  }
+  @keyframes contact-fab-light {
+    0% { transform: translateX(-100%); }
+    45%, 100% { transform: translateX(100%); }
+  }
   .contact-fab__btn--text { background: #9e0853; }
 
   .contact-fab__hint {

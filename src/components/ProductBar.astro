@@ -1,0 +1,122 @@
+---
+// ProductBar.astro — slim scrolling product strip under the header (affiliate).
+// Which pages show it, the items and the on/off switch: data/affiliateProducts.ts.
+// It moves on its own, so it needs the pause button (WCAG 2.2.2); it also pauses
+// on hover/focus, and reduced-motion visitors get a still row they can swipe.
+import { AMAZON_TAG, productUrl, productsFor } from '../data/affiliateProducts';
+
+const products = productsFor(Astro.url.pathname) ?? [];
+const show = (AMAZON_TAG !== null || import.meta.env.DEV) && products.length > 0;
+---
+
+{show && (
+  <aside class="product-bar" aria-label="Advertisement">
+    <span class="product-bar__label"><b>Ad</b> <span>I may earn <br />a commission</span></span>
+    <div class="product-bar__view">
+      <div class="product-bar__track">
+        {[false, true].map((copy) => (
+          <ul class:list={['product-bar__list', { 'product-bar__list--copy': copy }]} inert={copy} aria-hidden={copy ? 'true' : undefined}>
+            {products.map((p) => (
+              <li>
+                {AMAZON_TAG ? (
+                  <a href={productUrl(p, AMAZON_TAG)} target="_blank" rel="sponsored nofollow noopener">
+                    <span aria-hidden="true">{p.icon}</span> {p.name}
+                  </a>
+                ) : (
+                  <span class="product-bar__draft"><span aria-hidden="true">{p.icon}</span> {p.name}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </div>
+    <button type="button" class="product-bar__pause" aria-label="Pause scrolling" data-product-bar-pause>❚❚</button>
+  </aside>
+)}
+
+<style>
+  .product-bar {
+    display: flex;
+    align-items: stretch;
+    height: 34px;
+    overflow: hidden;
+    background: #f3f7fa;
+    border-bottom: 1px solid #d6dde5;
+    color: #002b49;
+    font-size: 0.95rem;
+    line-height: 1;
+  }
+  .product-bar__label {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 0.45em;
+    padding: 0 0.75rem;
+    background: #e4ecf2;
+    font-size: 0.8rem;
+  }
+  .product-bar__label b { padding: 0.15em 0.4em; border: 1px solid currentColor; border-radius: 3px; }
+  .product-bar__label br { display: none; }
+  .product-bar__view { flex: 1; min-width: 0; overflow: hidden; }
+  .product-bar__track {
+    display: flex;
+    width: max-content;
+    height: 100%;
+    animation: product-bar-scroll 60s linear infinite;
+  }
+  .product-bar__view:hover .product-bar__track,
+  .product-bar__view:focus-within .product-bar__track,
+  .product-bar.is-paused .product-bar__track { animation-play-state: paused; }
+  .product-bar__list { display: flex; margin: 0; padding: 0; list-style: none; }
+  .product-bar__list li { display: flex; margin: 0; padding: 0; }
+  .product-bar__list a,
+  .product-bar__draft {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0 1.1rem;
+    color: #002b49;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .product-bar__list a:hover { text-decoration: underline; }
+  .product-bar__list a:focus-visible,
+  .product-bar__pause:focus-visible { outline: 3px solid #f59e0b; outline-offset: -3px; }
+  .product-bar__pause {
+    flex: none;
+    width: 40px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: #e4ecf2;
+    color: #002b49;
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+  /* Two identical lists: moving by half the track loops without a jump. */
+  @keyframes product-bar-scroll { to { transform: translateX(-50%); } }
+
+  @media (max-width: 640px) {
+    .product-bar__label { padding: 0 0.5rem; font-size: 12px; line-height: 1.15; white-space: nowrap; }
+    .product-bar__label br { display: inline; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .product-bar__view { overflow-x: auto; }
+    .product-bar__track { animation: none; }
+    .product-bar__list--copy, .product-bar__pause { display: none; }
+  }
+  @media print { .product-bar { display: none; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-product-bar-pause]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const paused = button.closest('.product-bar')?.classList.toggle('is-paused') ?? false;
+      button.textContent = paused ? '▶' : '❚❚';
+      button.setAttribute('aria-label', paused ? 'Resume scrolling' : 'Pause scrolling');
+    });
+  });
+</script>
