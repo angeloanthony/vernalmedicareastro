@@ -12,9 +12,9 @@
 // page's own Article/FAQPage/Breadcrumb schema is injected in <head> verbatim.
 import { BUSINESS as B } from '../data/business';
 import Header from '../components/Header.astro';
-import ProductBar from '../components/ProductBar.astro';
 import Footer from '../components/Footer.astro';
 import ContactFab from '../components/ContactFab.astro';
+import ProductBadge from '../components/ProductBadge.astro';
 import LocalBusinessSchema from '../components/LocalBusinessSchema.astro';
 
 interface Props {
@@ -178,7 +178,6 @@ const STYLES_VERSION = '20261021-home-comic';
 
   <body>
     <Header />
-    <ProductBar />
 
     <!-- data-pagefind-body scopes on-site search to page content (every page uses
          this layout), excluding the shared header/footer. -->
@@ -228,6 +227,7 @@ const STYLES_VERSION = '20261021-home-comic';
         anonymous visitor was gone before anyone saw them; a text goes
         straight to the agent's phone. */}
     <ContactFab />
+    <ProductBadge />
 
     <!-- Page-specific scripts (carousels, etc.) injected per page -->
     <slot name="scripts" />

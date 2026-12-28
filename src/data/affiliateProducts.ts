@@ -1,6 +1,6 @@
-// src/data/affiliateProducts.ts — the slim product bar under the header.
+// src/data/affiliateProducts.ts — the floating rotating product badge.
 //
-// DRAFT until AMAZON_TAG is set: with no tag the bar renders only in `astro dev`
+// DRAFT until AMAZON_TAG is set: with no tag the badge renders only in `astro dev`
 // and never in a production build. Before setting it: Amazon Associates account
 // approved, agency/carrier OK received, privacy + terms pages updated, and the
 // "As an Amazon Associate I earn from qualifying purchases." statement added.
@@ -44,11 +44,11 @@ export function productUrl(product: AffiliateProduct, tag: string): string {
   return `https://www.amazon.com/s?${new URLSearchParams({ k: product.search, tag })}`;
 }
 
-// Allowlist, not a blocklist: a new page never gets the bar by accident. Keep
+// Allowlist, not a blocklist: a new page never gets the badge by accident. Keep
 // it off the homepage and every plan, quote, enrollment and town page.
 const GAME_PAGES = new Set(['games', 'solitaire', 'mahjong-solitaire', 'word-search', 'memory-match']);
 
-/** The items for a page, or null where the bar must not appear. */
+/** The items for a page, or null where the badge must not appear. */
 export function productsFor(pathname: string): AffiliateProduct[] | null {
   const page = pathname.replace(/^\//, '').replace(/\/$/, '').replace(/\.html$/, '');
   if (GAME_PAGES.has(page)) return GAME_PRODUCTS;
@@ -56,6 +56,6 @@ export function productsFor(pathname: string): AffiliateProduct[] | null {
   return null;
 }
 
-export function showsProductBar(pathname: string): boolean {
+export function showsProductBadge(pathname: string): boolean {
   return productsFor(pathname) !== null;
 }

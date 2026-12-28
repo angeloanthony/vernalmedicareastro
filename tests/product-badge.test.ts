@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { GAME_PRODUCTS, HEALTH_PRODUCTS, productUrl, productsFor, showsProductBar } from '../src/data/affiliateProducts';
+import { GAME_PRODUCTS, HEALTH_PRODUCTS, productUrl, productsFor, showsProductBadge } from '../src/data/affiliateProducts';
 
-describe('affiliate product bar', () => {
+describe('affiliate product badge', () => {
   it.each(['/games.html', '/solitaire', '/enbrel-assistance-program.html', '/prescription-drug-assistance.html'])(
-    'shows on %s', (p) => expect(showsProductBar(p)).toBe(true));
+    'shows on %s', (p) => expect(showsProductBadge(p)).toBe(true));
 
   it.each(['/', '/index.html', '/es.html', '/medicare-quote-vernal.html', '/medicare-advantage-plans-vernal.html', '/part-d-plans-vernal.html', '/medigap.html', '/medicare-enrollment-vernal.html', '/medicare-roosevelt-utah.html', '/does-medicare-cover-ozempic-wegovy.html'])(
-    'stays off %s', (p) => expect(showsProductBar(p)).toBe(false));
+    'stays off %s', (p) => expect(showsProductBadge(p)).toBe(false));
 
   it('matches the items to the page', () => {
     expect(productsFor('/word-search.html')).toBe(GAME_PRODUCTS);

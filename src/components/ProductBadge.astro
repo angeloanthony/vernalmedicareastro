@@ -1,0 +1,131 @@
+---
+// ProductBadge.astro — small floating product badge (affiliate).
+// Sits bottom-left, opposite the Call / Text buttons, and shows one item at a
+// time, changing every 2 seconds; a click opens that item on Amazon. It holds
+// still while hovered or focused and for reduced-motion visitors, and the ×
+// hides it for the rest of the visit (auto-updating content must be pausable
+// or hideable — WCAG 2.2.2). Which pages show it, the items and the on/off
+// switch: data/affiliateProducts.ts.
+import { AMAZON_TAG, productUrl, productsFor } from '../data/affiliateProducts';
+
+const products = productsFor(Astro.url.pathname) ?? [];
+const show = (AMAZON_TAG !== null || import.meta.env.DEV) && products.length > 0;
+---
+
+{show && (
+  <aside class="product-badge" aria-label="Advertisement" data-product-badge>
+    <p class="product-badge__note"><b>Ad</b> I may earn a commission</p>
+    {/* Every item shares one grid cell, so the badge keeps the width of the
+        longest name and does not jump as the items change. */}
+    <div class="product-badge__items">
+      {products.map((p, i) =>
+        AMAZON_TAG ? (
+          <a
+            class:list={['product-badge__item', { 'is-active': i === 0 }]}
+            href={productUrl(p, AMAZON_TAG)}
+            target="_blank"
+            rel="sponsored nofollow noopener"
+          >
+            <span aria-hidden="true">{p.icon}</span> {p.name}
+          </a>
+        ) : (
+          <span class:list={['product-badge__item', { 'is-active': i === 0 }]}>
+            <span aria-hidden="true">{p.icon}</span> {p.name}
+          </span>
+        ),
+      )}
+    </div>
+    <button type="button" class="product-badge__close" aria-label="Hide this ad" data-product-badge-close>×</button>
+  </aside>
+)}
+
+<style>
+  .product-badge {
+    position: fixed;
+    left: clamp(0.75rem, 3vw, 1.5rem);
+    bottom: clamp(0.75rem, 3vw, 1.5rem);
+    z-index: 998;
+    padding: 0.45rem 2.1rem 0.55rem 0.85rem;
+    border: 2px solid #002b49;
+    border-radius: 0.9rem;
+    background: #fff;
+    color: #002b49;
+    line-height: 1.2;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  }
+  .product-badge[hidden] { display: none; }
+  .product-badge__note { margin: 0 0 0.25rem; font-size: 0.72rem; color: #4a5b6a; }
+  .product-badge__note b { padding: 0 0.3em; border: 1px solid currentColor; border-radius: 3px; font-weight: 600; }
+  .product-badge__items { display: grid; }
+  .product-badge__item {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: #002b49;
+    font-size: 1rem;
+    font-weight: 700;
+    white-space: nowrap;
+    text-decoration: none;
+    visibility: hidden;
+    opacity: 0;
+  }
+  .product-badge__item.is-active { visibility: visible; opacity: 1; }
+  a.product-badge__item:hover { text-decoration: underline; }
+  @media (prefers-reduced-motion: no-preference) {
+    .product-badge__item.is-active { transition: opacity 0.3s ease; }
+  }
+  a.product-badge__item:focus-visible,
+  .product-badge__close:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+  .product-badge__close {
+    position: absolute;
+    top: 0.2rem;
+    right: 0.25rem;
+    width: 1.6rem;
+    height: 1.6rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #4a5b6a;
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  /* Phones: the Call / Text buttons are a bar docked to the bottom of the
+     screen (see ContactFab.astro), so the badge sits just above it. */
+  @media (max-width: 640px) {
+    .product-badge { left: 0.5rem; bottom: calc(56px + env(safe-area-inset-bottom) + 0.6rem); }
+    .product-badge__item { font-size: 0.9rem; }
+  }
+  @media print { .product-badge { display: none; } }
+</style>
+
+<script>
+  const KEY = 'vm-product-badge-hidden';
+  const ROTATE_MS = 2000;
+  document.querySelectorAll<HTMLElement>('[data-product-badge]').forEach((badge) => {
+    try {
+      if (sessionStorage.getItem(KEY)) badge.hidden = true;
+    } catch { /* storage blocked: the badge just stays visible */ }
+    badge.querySelector('[data-product-badge-close]')?.addEventListener('click', () => {
+      badge.hidden = true;
+      try { sessionStorage.setItem(KEY, '1'); } catch { /* ignore */ }
+    });
+
+    const items = [...badge.querySelectorAll<HTMLElement>('.product-badge__item')];
+    if (items.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let current = 0;
+    let held = false;
+    for (const type of ['mouseenter', 'focusin']) badge.addEventListener(type, () => { held = true; });
+    for (const type of ['mouseleave', 'focusout']) badge.addEventListener(type, () => { held = false; });
+    setInterval(() => {
+      if (held || badge.hidden || document.hidden) return;
+      items[current].classList.remove('is-active');
+      current = (current + 1) % items.length;
+      items[current].classList.add('is-active');
+    }, ROTATE_MS);
+  });
+</script>
